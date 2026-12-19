@@ -1,0 +1,8 @@
+; Managed by Ansible (role dns_records). Do not edit.
+; Empty authoritative zone: the records live in the hosts file; this file only makes
+; CoreDNS answer NXDOMAIN (with SOA) for unknown names.
+$ORIGIN {{ dns_records_domain }}.
+$TTL 300
+@   IN SOA ns.{{ dns_records_domain }}. hostmaster.{{ dns_records_domain }}. 1 7200 3600 1209600 300
+@   IN NS  ns.{{ dns_records_domain }}.
+ns  IN A   {{ dns_records_server_ip }}

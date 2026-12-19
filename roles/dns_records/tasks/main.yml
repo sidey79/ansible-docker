@@ -22,7 +22,7 @@
   loop_control:
     label: "{{ item.name | default('missing name') }}"
 
-- name: Ensure DNS hosts directory exists
+- name: Ensure DNS hosts directory exists (creates the config directory too)
   ansible.builtin.file:
     path: "{{ dns_records_directory }}"
     state: directory
@@ -36,6 +36,22 @@
   ansible.builtin.template:
     src: ansible.hosts.j2
     dest: "{{ dns_records_directory }}/{{ dns_records_file }}"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Install CoreDNS Corefile
+  ansible.builtin.template:
+    src: Corefile.j2
+    dest: "{{ dns_records_config_dir }}/Corefile"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Install CoreDNS zone file
+  ansible.builtin.template:
+    src: zone.j2
+    dest: "{{ dns_records_config_dir }}/db.{{ dns_records_domain }}"
     owner: root
     group: root
     mode: "0644"

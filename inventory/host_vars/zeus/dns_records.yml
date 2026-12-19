@@ -1,0 +1,11 @@
+---
+# DNS records served by the CoreDNS container (docker-network, service "dns")
+# for home.arpa. Replaces the Avahi aliases in mdns_services.yml, which do not
+# reach WireGuard clients. 10.2.11.19 is the Caddy reverse proxy (macvlan
+# homelan), 10.2.11.2 is zeus itself (published container ports).
+dns_records:
+  - { name: bitwarden.home.arpa, ip: 10.2.11.19 }
+  - { name: n8n.home.arpa, ip: 10.2.11.19 }
+  - { name: paperless.home.arpa, ip: 10.2.11.19 }
+  - { name: duplicati.home.arpa, ip: 10.2.11.2 }
+  - { name: paseo.home.arpa, ip: 10.2.11.2 }

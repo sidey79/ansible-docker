@@ -1,0 +1,10 @@
+---
+# Directory on the Docker host that is bind-mounted read-only into the CoreDNS
+# container (docker-network, service "dns", DNS_HOSTS_DIR). CoreDNS re-reads the
+# file every few seconds, so changes apply without restarting or logging into the container.
+dns_records_directory: /etc/docker-dns/hosts.d
+dns_records_file: ansible.hosts
+dns_records_domain: home.arpa
+# Records to publish. Each entry: name (FQDN inside dns_records_domain) and
+# ip (IPv4 or IPv6 address). Several entries may share an IP.
+dns_records: []

@@ -1,0 +1,41 @@
+---
+- name: Validate DNS record list
+  ansible.builtin.assert:
+    that:
+      - dns_records is sequence
+      - dns_records is not string
+      - (dns_records | map(attribute='name') | list | unique | length) == (dns_records | length)
+    fail_msg: dns_records must be a list with unique names.
+
+- name: Validate DNS record entries
+  ansible.builtin.assert:
+    that:
+      - item is mapping
+      - item.name is defined
+      - item.name is match('^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*\.' ~ (dns_records_domain | regex_escape) ~ '$')
+      - item.ip is defined
+      - item.ip is match('^([0-9]{1,3}\.){3}[0-9]{1,3}$') or item.ip is match('^[0-9a-fA-F:]+$')
+    fail_msg: >-
+      Invalid DNS record (name must end in .{{ dns_records_domain }},
+      ip must be IPv4 or IPv6): {{ item | to_nice_json }}
+  loop: "{{ dns_records }}"
+  loop_control:
+    label: "{{ item.name | default('missing name') }}"
+
+- name: Ensure DNS hosts directory exists
+  ansible.builtin.file:
+    path: "{{ dns_records_directory }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+# Written atomically (temp file + rename); CoreDNS re-reads the file every few seconds,
+# so there is no handler and no access to the container is needed.
+- name: Install managed DNS records
+  ansible.builtin.template:
+    src: ansible.hosts.j2
+    dest: "{{ dns_records_directory }}/{{ dns_records_file }}"
+    owner: root
+    group: root
+    mode: "0644"

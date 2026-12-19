@@ -396,9 +396,10 @@ dns_records:
   - { name: paseo.home.arpa, ip: 10.2.11.2 }  # zeus (veröffentlichter Container-Port)
 ```
 
-Ausrollen (zuerst, damit das Verzeichnis existiert, bevor der Container startet):
+Ausrollen (zuerst, damit die Konfiguration existiert, bevor der DNS-Container startet). Im Ansible-Repo; `--ask-become-pass` fragt nach dem sudo-Passwort von `sven` auf zeus:
 
 ```bash
+docker compose up -d --build ansible   # Ansible-Container starten, falls er nicht läuft
 docker compose exec ansible ansible-playbook -i inventory/hosts.ini playbooks/dns_records.yml --check --diff --ask-become-pass --vault-password-file .vault_pass
 docker compose exec ansible ansible-playbook -i inventory/hosts.ini playbooks/dns_records.yml --ask-become-pass --vault-password-file .vault_pass
 ```

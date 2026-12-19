@@ -1,0 +1,7 @@
+---
+- name: Manage DNS records for the dnsmasq container
+  hosts: dns_hosts
+  become: true
+  gather_facts: false
+  roles:
+    - dnsmasq_records

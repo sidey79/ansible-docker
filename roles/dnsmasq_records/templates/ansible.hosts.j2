@@ -1,0 +1,4 @@
+# Managed by Ansible (role dnsmasq_records). Do not edit.
+{% for record in dnsmasq_records | sort(attribute='name') %}
+{{ record.ip }} {{ record.name }}
+{% endfor %}

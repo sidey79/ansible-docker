@@ -380,13 +380,10 @@ auflösbar sind. Der DNS-Server ist der Service `dns` im Repo `docker-network`
 
 **Zugriff:** Ansible meldet sich nicht am Container an. Es verbindet sich wie bei
 allen anderen Rollen per SSH mit zeus (`ansible_user=sven`, `become`) und schreibt die
-komplette CoreDNS-Konfiguration nach `/etc/docker-dns` (`Corefile`, `db.home.arpa`,
-`hosts.d/ansible.hosts`). Dieses Verzeichnis wird read-only als `/etc/coredns` in den
-Container gemountet, aus dem Repo `docker-network` wird keine Datei gemountet (das
-geht mit Portainer nicht). CoreDNS liest die Hosts-Datei alle 5 Sekunden und das
-Corefile ca. alle 10 Sekunden neu; Änderungen brauchen weder Neustart noch Handler.
-Upstream (Fritzbox) und Server-IP sind `dns_records_upstream` und
-`dns_records_server_ip`.
+Datei `/etc/docker-dns/hosts.d/ansible.hosts`. Dieses Verzeichnis ist read-only in den
+Container gemountet; CoreDNS liest die Datei alle paar Sekunden neu (`reload`) und
+übernimmt Änderungen ohne Neustart und ohne Handler. Die statische CoreDNS-Konfiguration
+(Corefile, Zone) steht inline in der Compose-Datei von `docker-network`.
 
 Records pflegen in `inventory/host_vars/zeus/dns_records.yml`:
 
@@ -396,7 +393,7 @@ dns_records:
   - { name: paseo.home.arpa, ip: 10.2.11.2 }  # zeus (veröffentlichter Container-Port)
 ```
 
-Ausrollen (zuerst, damit die Konfiguration existiert, bevor der DNS-Container startet). Im Ansible-Repo; `--ask-become-pass` fragt nach dem sudo-Passwort von `sven` auf zeus:
+Ausrollen (zuerst, damit das Verzeichnis existiert, bevor der DNS-Container startet). Im Ansible-Repo; `--ask-become-pass` fragt nach dem sudo-Passwort von `sven` auf zeus:
 
 ```bash
 docker compose up -d --build ansible   # Ansible-Container starten, falls er nicht läuft
@@ -404,7 +401,7 @@ docker compose exec ansible ansible-playbook -i inventory/hosts.ini playbooks/dn
 docker compose exec ansible ansible-playbook -i inventory/hosts.ini playbooks/dns_records.yml --ask-become-pass --vault-password-file .vault_pass
 ```
 
-Danach auf zeus `docker compose up -d --build dns` im Verzeichnis `docker-network`
+Danach auf zeus `docker compose up -d dns` im Verzeichnis `docker-network`
 und prüfen mit `dig +short @10.2.11.2 n8n.home.arpa`. Die WireGuard-Clients tragen
 `DNS = 10.2.11.2` in ihrer Konfiguration ein. Die Avahi-Aliase bleiben vorerst
 unverändert bestehen.

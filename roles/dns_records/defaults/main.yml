@@ -1,18 +1,10 @@
 ---
 # Directory on the Docker host that is bind-mounted read-only into the CoreDNS
-# container as /etc/coredns (docker-network, service "dns", DNS_CONFIG_DIR). It holds
-# the whole CoreDNS configuration, so nothing has to be mounted from a repository
-# checkout. CoreDNS re-reads the hosts file every few seconds and the Corefile
-# (reload plugin) about every 30 seconds, so changes apply without logging into or
-# restarting the container.
-dns_records_config_dir: /etc/docker-dns
-dns_records_directory: "{{ dns_records_config_dir }}/hosts.d"
+# container (docker-network, service "dns", DNS_HOSTS_DIR). CoreDNS re-reads the
+# file every few seconds, so changes apply without restarting or logging into the container.
+dns_records_directory: /etc/docker-dns/hosts.d
 dns_records_file: ansible.hosts
 dns_records_domain: home.arpa
-# Upstream resolver for everything outside dns_records_domain (the Fritzbox).
-dns_records_upstream: 10.2.11.1
-# Address of this DNS server, published as ns.<domain> in the zone file.
-dns_records_server_ip: 10.2.11.2
 # Records to publish. Each entry: name (FQDN inside dns_records_domain) and
 # ip (IPv4 or IPv6 address). Several entries may share an IP.
 dns_records: []

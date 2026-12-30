@@ -9,3 +9,4 @@ dns_records:
   - { name: paperless.home.arpa, ip: 10.2.11.19 }
   - { name: duplicati.home.arpa, ip: 10.2.11.2 }
   - { name: paseo.home.arpa, ip: 10.2.11.2 }
+  - { name: matter2mqtt.home.arpa, ip: 10.2.11.2 }

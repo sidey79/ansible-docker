@@ -416,6 +416,18 @@ trotzdem, damit DNS und FHEM verfügbar bleiben (bewusst kein
 `RequiresMountsFor=`). Container unter `/srv/backup` sehen dann ein leeres
 Verzeichnis.
 
+`srv-backup.mount` ist keine eigene Datei in diesem Repo: systemd erzeugt die
+Unit aus dem `/etc/fstab`-Eintrag für `/srv/backup` auf zeus, der Name folgt aus
+dem Einhängepfad. Diesen Eintrag verwaltet das Repo nicht, Gerät und
+Mount-Optionen werden direkt auf zeus gepflegt. Fehlt der Eintrag oder ändert
+sich der Pfad, läuft das Playbook trotzdem durch und Docker startet ohne die
+Platte. Prüfen auf zeus:
+
+```bash
+grep /srv/backup /etc/fstab
+systemctl cat srv-backup.mount
+```
+
 Die Units stehen in `inventory/host_vars/zeus/docker_mounts.yml`:
 
 ```yaml

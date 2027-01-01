@@ -1,0 +1,4 @@
+---
+# /srv/backup must be mounted before containers bind-mount directories below it.
+docker_daemon_mount_units:
+  - srv-backup.mount

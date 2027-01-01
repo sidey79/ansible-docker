@@ -405,3 +405,48 @@ Danach auf zeus `docker compose up -d dns` im Verzeichnis `docker-network`
 und prüfen mit `dig +short @10.2.11.2 n8n.home.arpa`. Die WireGuard-Clients tragen
 `DNS = 10.2.11.2` in ihrer Konfiguration ein. Die Avahi-Aliase bleiben vorerst
 unverändert bestehen.
+
+## Docker-Mount-Abhängigkeiten auf zeus
+
+Die Rolle `docker_daemon` legt das systemd-Drop-in
+`/etc/systemd/system/docker.service.d/backup-mount.conf` mit `Wants=` und
+`After=` für die gelisteten Mount-Units an. Docker stößt den Mount damit beim
+Start an und wartet das Ergebnis ab. Schlägt der Mount fehl, startet Docker
+trotzdem, damit DNS und FHEM verfügbar bleiben (bewusst kein
+`RequiresMountsFor=`). Container unter `/srv/backup` sehen dann ein leeres
+Verzeichnis.
+
+Die Units stehen in `inventory/host_vars/zeus/docker_mounts.yml`:
+
+```yaml
+docker_daemon_mount_units:
+  - srv-backup.mount
+```
+
+Ohne Eintrag (Default `[]`) ändert die Rolle nichts am Drop-in. Nach einer
+Änderung führt sie nur `daemon-reload` aus, Docker wird nicht neu gestartet.
+
+Immer mit `--tags mount_deps` ausrollen: Ohne den Tag verwaltet das Playbook
+auch `daemon.json` und startet Docker neu, wenn diese abweicht.
+`--ask-become-pass` braucht ein echtes Terminal.
+
+```bash
+docker compose exec ansible ansible-playbook -i inventory/hosts.ini playbooks/docker.yml --tags mount_deps --syntax-check
+docker compose exec ansible ansible-playbook -i inventory/hosts.ini playbooks/docker.yml --tags mount_deps --check --diff --ask-become-pass --vault-password-file .vault_pass
+docker compose exec ansible ansible-playbook -i inventory/hosts.ini playbooks/docker.yml --tags mount_deps --ask-become-pass --vault-password-file .vault_pass
+```
+
+Ein unmittelbar anschließender zweiter Lauf muss `changed=0` melden. Prüfen auf
+zeus:
+
+```bash
+systemctl show docker -p Wants -p After
+```
+
+Die Rolle löscht das Drop-in nicht, wenn die Liste geleert wird. Zum Entfernen
+auf zeus:
+
+```bash
+sudo rm /etc/systemd/system/docker.service.d/backup-mount.conf
+sudo systemctl daemon-reload
+```

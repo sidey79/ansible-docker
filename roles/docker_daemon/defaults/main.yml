@@ -4,3 +4,8 @@ docker_daemon_config_asset: "{{ inventory_hostname }}/daemon.json"
 docker_daemon_config_owner: root
 docker_daemon_config_group: root
 docker_daemon_config_mode: "0644"
+
+# Mount units docker.service should pull in and start after (Wants=/After=),
+# e.g. srv-backup.mount. An empty list leaves the host untouched.
+docker_daemon_mount_units: []
+docker_daemon_mount_dropin_path: /etc/systemd/system/docker.service.d/backup-mount.conf

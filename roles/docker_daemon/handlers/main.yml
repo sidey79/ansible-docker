@@ -3,3 +3,8 @@
   ansible.builtin.systemd_service:
     name: docker
     state: restarted
+
+# Drop-in changes only need a reload; they take effect at the next Docker start.
+- name: Reload systemd
+  ansible.builtin.systemd_service:
+    daemon_reload: true
